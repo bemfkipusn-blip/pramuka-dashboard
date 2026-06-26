@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Pramuka - Pendataan & Registrasi Anggota</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Gerakan_Pramuka_Indonesia.svg/120px-Gerakan_Pramuka_Indonesia.svg.png" alt="Logo Pramuka" />
+        <div>
+          <h2>PRAMUKA</h2>
+          <span>Sistem Pendataan</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="registrasi">
+        <i class="fas fa-user-plus"></i> Registrasi Anggota
+      </a>
+      <a href="#" class="nav-item" data-page="data-anggota">
+        <i class="fas fa-users"></i> Data Anggota
+      </a>
+      <a href="#" class="nav-item" data-page="laporan">
+        <i class="fas fa-chart-bar"></i> Laporan
+      </a>
+      <a href="#" class="nav-item" data-page="pengaturan">
+        <i class="fas fa-cog"></i> Pengaturan
+      </a>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main" id="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-right">
+        <span class="date-display" id="currentDate"></span>
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span>Admin Pramuka</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pages -->
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1>Selamat Datang di Sistem Pramuka</h1>
+          <p>Kelola data dan registrasi anggota Pramuka dengan mudah</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+              <h3 id="stat-total">0</h3>
+              <p>Total Anggota</p>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon"><i class="fas fa-child"></i></div>
+            <div class="stat-info">
+              <h3 id="stat-siaga">0</h3>
+              <p>Pramuka Siaga</p>
+            </div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon"><i class="fas fa-user"></i></div>
+            <div class="stat-info">
+              <h3 id="stat-penggalang">0</h3>
+              <p>Pramuka Penggalang</p>
+            </div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-info">
+              <h3 id="stat-penegak">0</h3>
+              <p>Pramuka Penegak</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-row">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-clock"></i> Registrasi Terbaru</h3>
+            </div>
+            <div class="card-body">
+              <table class="mini-table">
+                <thead>
+                  <tr><th>Nama</th><th>Golongan</th><th>Tanggal Daftar</th></tr>
+                </thead>
+                <tbody id="recent-members">
+                  <tr><td colspan="3" class="empty-msg">Belum ada data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-pie"></i> Komposisi Anggota</h3>
+            </div>
+            <div class="card-body chart-body">
+              <canvas id="pieChart" width="250" height="250"></canvas>
+              <div class="chart-legend" id="chartLegend"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTRASI PAGE -->
+      <div class="page" id="page-registrasi">
+        <div class="page-header">
+          <h1>Registrasi Anggota Baru</h1>
+          <p>Isi formulir di bawah untuk mendaftarkan anggota baru</p>
+        </div>
+
+        <div class="card form-card">
+          <div class="card-header">
+            <h3><i class="fas fa-user-plus"></i> Formulir Pendaftaran</h3>
+          </div>
+          <div class="card-body">
+            <form id="registrasiForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Nama Lengkap <span class="required">*</span></label>
+                  <input type="text" id="nama" placeholder="Masukkan nama lengkap" required />
+                </div>
+                <div class="form-group">
+                  <label>NTA / Nomor Anggota</label>
+                  <div class="nta-wrapper">
+                    <input type="text" id="nta" readonly class="nta-input" />
+                    <button type="button" class="btn-regenerate" id="btnRegenNTA" title="Generate ulang">
+                      <i class="fas fa-sync-alt"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Tempat Lahir <span class="required">*</span></label>
+                  <input type="text" id="tempatLahir" placeholder="Kota/Kabupaten" required />
+                </div>
+                <div class="form-group">
+                  <label>Tanggal Lahir <span class="required">*</span></label>
+                  <input type="date" id="tanggalLahir" required />
+                </div>
+                <div class="form-group">
+                  <label>Jenis Kelamin <span class="required">*</span></label>
+                  <select id="jenisKelamin" required>
+                    <option value="">-- Pilih --</option>
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Golongan Pramuka <span class="required">*</span></label>
+                  <select id="golongan" required>
+                    <option value="">-- Pilih Golongan --</option>
+                    <option value="Siaga">Siaga (7–10 tahun)</option>
+                    <option value="Penggalang">Penggalang (11–15 tahun)</option>
+                    <option value="Penegak">Penegak (16–20 tahun)</option>
+                    <option value="Pandega">Pandega (21–25 tahun)</option>
+                    <option value="Pembina">Pembina / Pelatih</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Nama Sekolah / Instansi</label>
+                  <input type="text" id="sekolah" placeholder="Nama sekolah atau instansi" />
+                </div>
+                <div class="form-group">
+                  <label>Nomor HP / WA</label>
+                  <input type="tel" id="noHP" placeholder="08xxxxxxxxxx" />
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" id="email" placeholder="contoh@email.com" />
+                </div>
+                <div class="form-group">
+                  <label>Gugus Depan (Gudep)</label>
+                  <input type="text" id="gudep" placeholder="Nomor / nama gudep" />
+                </div>
+                <div class="form-group">
+                  <label>Tingkat Kecakapan</label>
+                  <select id="kecakapan">
+                    <option value="">-- Pilih --</option>
+                    <option value="Mula">Mula</option>
+                    <option value="Bantu">Bantu</option>
+                    <option value="Tata">Tata</option>
+                    <option value="Ramu">Ramu</option>
+                    <option value="Rakit">Rakit</option>
+                    <option value="Terap">Terap</option>
+                    <option value="Bantara">Bantara</option>
+                    <option value="Laksana">Laksana</option>
+                    <option value="Garuda">Garuda</option>
+                    <option value="-">-</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Tanggal Bergabung</label>
+                  <input type="date" id="tanggalDaftar" />
+                </div>
+              </div>
+              <div class="form-group full-width">
+                <label>Alamat Lengkap</label>
+                <textarea id="alamat" placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota" rows="3"></textarea>
+              </div>
+              <div class="form-group full-width">
+                <label>Catatan Tambahan</label>
+                <textarea id="catatan" placeholder="Prestasi, pengalaman, atau keterangan lain" rows="2"></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="btnReset">
+                  <i class="fas fa-redo"></i> Reset
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save"></i> Simpan Data
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA ANGGOTA PAGE -->
+      <div class="page" id="page-data-anggota">
+        <div class="page-header">
+          <h1>Data Anggota Pramuka</h1>
+          <p>Daftar seluruh anggota yang telah terdaftar</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header toolbar">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="searchInput" placeholder="Cari nama, NTA, golongan..." />
+            </div>
+            <div class="filter-group">
+              <select id="filterGolongan">
+                <option value="">Semua Golongan</option>
+                <option value="Siaga">Siaga</option>
+                <option value="Penggalang">Penggalang</option>
+                <option value="Penegak">Penegak</option>
+                <option value="Pandega">Pandega</option>
+                <option value="Pembina">Pembina</option>
+              </select>
+              <select id="filterKelamin">
+                <option value="">Semua Jenis Kelamin</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div class="action-buttons">
+              <button class="btn btn-success btn-sm" onclick="exportCSV()">
+                <i class="fas fa-file-csv"></i> Export CSV
+              </button>
+              <button class="btn btn-warning btn-sm" onclick="printData()">
+                <i class="fas fa-print"></i> Cetak
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-info">
+              Menampilkan <span id="showCount">0</span> dari <span id="totalCount">0</span> anggota
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="anggotaTable">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>NTA</th>
+                    <th>Nama Lengkap</th>
+                    <th>Golongan</th>
+                    <th>L/P</th>
+                    <th>Sekolah</th>
+                    <th>Gudep</th>
+                    <th>Tgl Daftar</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="anggotaBody">
+                  <tr><td colspan="9" class="empty-msg">Belum ada data anggota</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAPORAN PAGE -->
+      <div class="page" id="page-laporan">
+        <div class="page-header">
+          <h1>Laporan & Statistik</h1>
+          <p>Ringkasan data anggota Pramuka</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info"><h3 id="lap-total">0</h3><p>Total Anggota</p></div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon"><i class="fas fa-mars"></i></div>
+            <div class="stat-info"><h3 id="lap-laki">0</h3><p>Laki-laki</p></div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon"><i class="fas fa-venus"></i></div>
+            <div class="stat-info"><h3 id="lap-perempuan">0</h3><p>Perempuan</p></div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon"><i class="fas fa-school"></i></div>
+            <div class="stat-info"><h3 id="lap-sekolah">0</h3><p>Sekolah Terdaftar</p></div>
+          </div>
+        </div>
+
+        <div class="dashboard-row">
+          <div class="card">
+            <div class="card-header"><h3><i class="fas fa-list"></i> Per Golongan</h3></div>
+            <div class="card-body">
+              <table class="mini-table">
+                <thead><tr><th>Golongan</th><th>Jumlah</th><th>Persentase</th></tr></thead>
+                <tbody id="lapGolongan"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3><i class="fas fa-bar-chart"></i> Per Sekolah</h3></div>
+            <div class="card-body">
+              <table class="mini-table">
+                <thead><tr><th>Sekolah</th><th>Jumlah</th></tr></thead>
+                <tbody id="lapSekolah"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PENGATURAN PAGE -->
+      <div class="page" id="page-pengaturan">
+        <div class="page-header">
+          <h1>Pengaturan</h1>
+          <p>Konfigurasi sistem pendataan Pramuka</p>
+        </div>
+
+        <div class="card form-card">
+          <div class="card-header"><h3><i class="fas fa-building"></i> Informasi Kwartir / Gugus Depan</h3></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nama Kwartir</label>
+                <input type="text" id="namaKwartir" placeholder="Kwartir Ranting / Cabang / Daerah" />
+              </div>
+              <div class="form-group">
+                <label>Nomor Gudep</label>
+                <input type="text" id="noGudep" placeholder="Nomor gudep" />
+              </div>
+              <div class="form-group">
+                <label>Alamat Kwartir</label>
+                <input type="text" id="alamatKwartir" placeholder="Alamat lengkap" />
+              </div>
+              <div class="form-group">
+                <label>Telepon</label>
+                <input type="tel" id="telKwartir" placeholder="Nomor telepon" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="saveSettings()">
+                <i class="fas fa-save"></i> Simpan Pengaturan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-database"></i> Manajemen Data</h3></div>
+          <div class="card-body">
+            <div class="danger-zone">
+              <p><strong>Ekspor semua data:</strong></p>
+              <button class="btn btn-success" onclick="exportJSON()">
+                <i class="fas fa-download"></i> Export JSON (Backup)
+              </button>
+              <button class="btn btn-info" onclick="importJSON()">
+                <i class="fas fa-upload"></i> Import JSON (Restore)
+              </button>
+              <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)" />
+              <hr />
+              <p><strong style="color:red">Hapus semua data:</strong></p>
+              <button class="btn btn-danger" onclick="clearAllData()">
+                <i class="fas fa-trash"></i> Hapus Semua Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end content -->
+  </div><!-- end main -->
+
+  <!-- Modal Detail Anggota -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Detail Anggota</h3>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Tutup</button>
+        <button class="btn btn-primary" id="btnKartu" onclick="bukaKartu()">
+          <i class="fas fa-id-card"></i> Kartu Anggota
+        </button>
+        <button class="btn btn-danger" id="btnHapus" onclick="hapusFromModal()">
+          <i class="fas fa-trash"></i> Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kartu Anggota -->
+  <div class="modal-overlay" id="kartuOverlay">
+    <div class="modal modal-kartu">
+      <div class="modal-header">
+        <h3><i class="fas fa-id-card"></i> Kartu Anggota Pramuka</h3>
+        <button class="modal-close" onclick="tutupKartu()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body kartu-body">
+
+        <!-- Panel Kiri: Pengaturan -->
+        <div class="kartu-settings">
+
+          <div class="ks-section">
+            <label class="ks-label">Pilih Tema</label>
+            <div class="tema-grid">
+              <div class="tema-card active" data-tema="hijau" onclick="pilihTema('hijau')">
+                <div class="tema-preview t-hijau"></div>
+                <span>Hijau Klasik</span>
+              </div>
+              <div class="tema-card" data-tema="merah" onclick="pilihTema('merah')">
+                <div class="tema-preview t-merah"></div>
+                <span>Merah Putih</span>
+              </div>
+              <div class="tema-card" data-tema="biru" onclick="pilihTema('biru')">
+                <div class="tema-preview t-biru"></div>
+                <span>Biru Elegan</span>
+              </div>
+              <div class="tema-card" data-tema="emas" onclick="pilihTema('emas')">
+                <div class="tema-preview t-emas"></div>
+                <span>Emas Premium</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ks-section">
+            <label class="ks-label">Logo Kiri</label>
+            <div class="logo-upload-row">
+              <img id="prevLogoKiri" class="logo-thumb" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Gerakan_Pramuka_Indonesia.svg/120px-Gerakan_Pramuka_Indonesia.svg.png" />
+              <button class="btn btn-sm btn-secondary" onclick="document.getElementById('uploadLogoKiri').click()">
+                <i class="fas fa-upload"></i> Ganti
+              </button>
+              <input type="file" id="uploadLogoKiri" accept="image/*" style="display:none" onchange="loadLogo('kiri',this)" />
+            </div>
+          </div>
+
+          <div class="ks-section">
+            <label class="ks-label">Logo Kanan</label>
+            <div class="logo-upload-row">
+              <img id="prevLogoKanan" class="logo-thumb" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Coat_of_arms_of_Indonesia.svg/120px-Coat_of_arms_of_Indonesia.svg.png" />
+              <button class="btn btn-sm btn-secondary" onclick="document.getElementById('uploadLogoKanan').click()">
+                <i class="fas fa-upload"></i> Ganti
+              </button>
+              <input type="file" id="uploadLogoKanan" accept="image/*" style="display:none" onchange="loadLogo('kanan',this)" />
+            </div>
+          </div>
+
+          <div class="ks-section">
+            <label class="ks-label">Foto Anggota</label>
+            <div class="logo-upload-row">
+              <div id="prevFoto" class="foto-thumb"><i class="fas fa-user"></i></div>
+              <button class="btn btn-sm btn-secondary" onclick="document.getElementById('uploadFoto').click()">
+                <i class="fas fa-upload"></i> Upload
+              </button>
+              <input type="file" id="uploadFoto" accept="image/*" style="display:none" onchange="loadFoto(this)" />
+            </div>
+          </div>
+
+          <div class="ks-section">
+            <label class="ks-label">Nama Organisasi (KOP)</label>
+            <input type="text" id="kopNamaOrg" class="ks-input" placeholder="GERAKAN PRAMUKA" />
+            <input type="text" id="kopNamaKwartir" class="ks-input" style="margin-top:6px" placeholder="KWARTIR RANTING ..." />
+            <input type="text" id="kopAlamat" class="ks-input" style="margin-top:6px" placeholder="Alamat kwartir" />
+          </div>
+
+          <div class="ks-section">
+            <label class="ks-label">Tanda Tangan</label>
+            <input type="text" id="ttdJabatan" class="ks-input" placeholder="Jabatan (misal: Ketua Mabigus)" />
+            <input type="text" id="ttdNama" class="ks-input" style="margin-top:6px" placeholder="Nama penandatangan" />
+            <div class="logo-upload-row" style="margin-top:8px">
+              <img id="prevTTD" class="logo-thumb" style="border:1px dashed #ccc;background:#fafafa;object-fit:contain" src="" onerror="this.style.display='none'" />
+              <button class="btn btn-sm btn-secondary" onclick="document.getElementById('uploadTTD').click()">
+                <i class="fas fa-signature"></i> Upload TTD
+              </button>
+              <input type="file" id="uploadTTD" accept="image/*" style="display:none" onchange="loadTTD(this)" />
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-full" onclick="renderKartu()">
+            <i class="fas fa-sync"></i> Perbarui Pratinjau
+          </button>
+        </div>
+
+        <!-- Panel Kanan: Preview -->
+        <div class="kartu-preview-panel">
+          <div class="kartu-preview-label">Pratinjau Kartu (depan & belakang)</div>
+          <canvas id="kanvasKartu" width="856" height="540"></canvas>
+          <div class="kartu-download-row">
+            <button class="btn btn-success" onclick="downloadKartu('png')">
+              <i class="fas fa-download"></i> Download Semua (PNG)
+            </button>
+            <button class="btn btn-warning" onclick="downloadKartu('jpg')">
+              <i class="fas fa-image"></i> Download Semua (JPG)
+            </button>
+          </div>
+          <div class="kartu-download-row" style="margin-top:4px">
+            <button class="btn btn-secondary btn-sm" onclick="downloadKartuTerpisah('depan')">
+              <i class="fas fa-credit-card"></i> Depan Saja
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="downloadKartuTerpisah('belakang')">
+              <i class="fas fa-address-card"></i> Belakang Saja
+            </button>
+            <button class="btn btn-info btn-sm" onclick="cetakKartu()">
+              <i class="fas fa-print"></i> Cetak
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="kartu.js"></script>
+</body>
+</html>
